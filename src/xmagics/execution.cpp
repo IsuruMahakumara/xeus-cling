@@ -148,7 +148,7 @@ namespace xcpp
                     number = std::pow(10, n);
                     std::string timeit_code = inner(number, code);
                     compilation_result = m_interpreter->process(std::string(timeit_code), &output);
-                    if (output.simplisticCastAs<double>() >= 0.2)
+                    if (output.getFloat() >= 0.2)
                     {
                         break;
                     }
@@ -162,7 +162,7 @@ namespace xcpp
             {
                 std::string timeit_code = inner(number, code);
                 compilation_result = m_interpreter->process(std::string(timeit_code), &output);
-                all_runs.push_back(output.simplisticCastAs<double>() / number);
+                all_runs.push_back(output.getFloat() / number);
                 mean += all_runs.back();
             }
             mean /= repeat;

@@ -34,6 +34,8 @@
 #include "clang/Frontend/CompilerInstance.h"
 #include "cling/Interpreter/Interpreter.h"
 #include "cling/Interpreter/Transaction.h"
+#include "clang/CodeGen/ModuleBuilder.h"
+#include "llvm/Support/VirtualFileSystem.h"
 
 #include "xeus-cling/xoptions.hpp"
 
@@ -155,9 +157,17 @@ namespace xcpp
                 clang::codegenoptions::DebugInfoKind::FullDebugInfo);
         }
 
-        std::unique_ptr<clang::CodeGenerator> CG(clang::CreateLLVMCodeGen(
-            CI->getDiagnostics(), "object", HeaderSearchOpts,
-            CI->getPreprocessorOpts(), CodeGenOpts, *Context));
+        auto VFS = llvm::vfs::getRealFileSystem();
+
+        clang::CodeGenerator* rawCG = clang::CreateLLVMCodeGen(
+            CI->getDiagnostics(), "object", VFS,
+            HeaderSearchOpts,
+            CI->getPreprocessorOpts(), 
+            CodeGenOpts, 
+            *Context
+        );
+
+        std::unique_ptr<clang::CodeGenerator> CG(rawCG);
         CG->Initialize(AST);
 
         FindTopLevelDecls Visitor(CG.get());
@@ -181,7 +191,7 @@ namespace xcpp
         std::unique_ptr<llvm::raw_pwrite_stream> OS(
             new llvm::raw_fd_ostream(ObjectFD, true));
 
-        auto DataLayout = AST.getTargetInfo().getDataLayout();
+        auto DataLayout = AST.getTargetInfo().getDataLayoutString();
         EmitBackendOutput(CI->getDiagnostics(), HeaderSearchOpts,
                           CodeGenOpts, CI->getTargetOpts(),
                           CI->getLangOpts(), DataLayout, CG->GetModule(),
@@ -221,7 +231,7 @@ namespace xcpp
 
         llvm::StringRef OutputFileStr(OutputFile);
         llvm::StringRef ErrorFileStr(ErrorFile);
-        llvm::SmallVector<llvm::Optional<llvm::StringRef>, 16> Redirects = {std::nulloptType::None, OutputFileStr, ErrorFileStr};
+        llvm::SmallVector<llvm::Optional<llvm::StringRef>, 16> Redirects = {std::nullopt, OutputFileStr, ErrorFileStr};
 
         // Finally run the linker.
         int ret = llvm::sys::ExecuteAndWait(Compiler, Args, std::nullopt,
