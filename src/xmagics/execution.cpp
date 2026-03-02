@@ -30,7 +30,7 @@ namespace xcpp
         compilation_result = m_interpreter->process("#include <chrono>");
         std::string init_timeit = "auto _t0 = std::chrono::high_resolution_clock::now();\n";
         init_timeit += "auto _t1 = std::chrono::high_resolution_clock::now();\n";
-        compilation_result = m_interpreter->process(init_timeit.c_str());
+        compilation_result = m_interpreter->process(std::string(init_timeit));
     }
 
     void timeit::get_options(argparser &argpars)
@@ -147,7 +147,7 @@ namespace xcpp
                 {
                     number = std::pow(10, n);
                     std::string timeit_code = inner(number, code);
-                    compilation_result = m_interpreter->process(timeit_code.c_str(), &output);
+                    compilation_result = m_interpreter->process(std::string(timeit_code), &output);
                     if (output.simplisticCastAs<double>() >= 0.2)
                     {
                         break;
@@ -161,7 +161,7 @@ namespace xcpp
             for (std::size_t r = 0; r < static_cast<std::size_t>(repeat); ++r)
             {
                 std::string timeit_code = inner(number, code);
-                compilation_result = m_interpreter->process(timeit_code.c_str(), &output);
+                compilation_result = m_interpreter->process(std::string(timeit_code), &output);
                 all_runs.push_back(output.simplisticCastAs<double>() / number);
                 mean += all_runs.back();
             }
