@@ -7,7 +7,7 @@
 # The full license is in the file LICENSE, distributed with this software.         #
 ####################################################################################
 
-cmake_minimum_required(VERSION 3.4.3)
+cmake_minimum_required(VERSION 3.5)
 project(xeus-cling)
 
 set(XEUS_CLING_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/include)
@@ -49,7 +49,26 @@ configure_file (
     "${CMAKE_CURRENT_SOURCE_DIR}/share/jupyter/kernels/xcpp17/kernel.json.in"
     "${CMAKE_CURRENT_SOURCE_DIR}/share/jupyter/kernels/xcpp17/kernel.json"
 )
+#######################
+# Manual LLVM Config  #
+#######################
 
+message(STATUS "Manually bypassing llvm-config for Apple Silicon")
+
+set(CONFIG_OUTPUT
+    "OFF"
+    "/opt/homebrew/Cellar/llvm@16/16.0.6_1/bin"
+    "/opt/homebrew/Cellar/llvm@16/16.0.6_1/lib"
+    "/opt/homebrew/Cellar/llvm@16/16.0.6_1/include"
+    "/opt/homebrew/Cellar/llvm@16/16.0.6_1"
+    "/opt/homebrew/Cellar/llvm@16/16.0.6_1"
+)
+
+# This converts the list into the semicolon-separated format CMake expects
+string(REPLACE " " ";" CONFIG_OUTPUT "${CONFIG_OUTPUT}")
+
+message(STATUS "Manually set LLVM configuration for Apple Silicon")
+#[[
 #######################
 # Rely on llvm-config #
 #######################
@@ -75,12 +94,12 @@ if(LLVM_CONFIG)
     else()
         string(REPLACE ";" " " CONFIG_COMMAND_STR "${CONFIG_COMMAND}")
         message(STATUS "${CONFIG_COMMAND_STR}")
-        message(FATAL_ERROR "llvm-config failed with status ${HAD_ERROR}")
+        #message(FATAL_ERROR "llvm-config failed with status ${HAD_ERROR}")
     endif()
 else()
     message(FATAL_ERROR "llvm-config not found -- ${LLVM_CONFIG}")
 endif()
-
+]]
 list(GET CONFIG_OUTPUT 0 ENABLE_ASSERTIONS)
 list(GET CONFIG_OUTPUT 1 TOOLS_BINARY_DIR)
 list(GET CONFIG_OUTPUT 2 LIBRARY_DIR)
@@ -291,7 +310,7 @@ if(MSVC)
         ?printValue@cling@@YA?AV?$$basic_string@DU?$$char_traits@D@std@@V?$$allocator@D@2@@std@@PEAPEBD@Z
         ?printValue@cling@@YA?AV?$$basic_string@DU?$$char_traits@D@std@@V?$$allocator@D@2@@std@@PEAPEBX@Z
         ?printValue@cling@@YA?AV?$$basic_string@DU?$$char_traits@D@std@@V?$$allocator@D@2@@std@@PEBC@Z
-        ?printValue@cling@@YA?AV?$$basic_string@DU?$$char_traits@D@std@@V?$$allocator@D@2@@std@@PEBD@Z 
+        ?printValue@cling@@YA?AV?$$basic_string@DU?$$char_traits@D@std@@V?$$allocator@D@2@@std@@PEBD@Z
         ?printValue@cling@@YA?AV?$$basic_string@DU?$$char_traits@D@std@@V?$$allocator@D@2@@std@@PEBE@Z
         ?printValue@cling@@YA?AV?$$basic_string@DU?$$char_traits@D@std@@V?$$allocator@D@2@@std@@PEBF@Z
         ?printValue@cling@@YA?AV?$$basic_string@DU?$$char_traits@D@std@@V?$$allocator@D@2@@std@@PEBG@Z
