@@ -221,7 +221,7 @@ namespace xcpp
 
         llvm::StringRef OutputFileStr(OutputFile);
         llvm::StringRef ErrorFileStr(ErrorFile);
-        llvm::SmallVector<llvm::Optional<llvm::StringRef>, 16> Redirects = {llvm::NoneType::None, OutputFileStr, ErrorFileStr};
+        llvm::SmallVector<llvm::Optional<llvm::StringRef>, 16> Redirects = {std::nulloptType::None, OutputFileStr, ErrorFileStr};
 
         // Finally run the linker.
         int ret = llvm::sys::ExecuteAndWait(Compiler, Args, std::nullopt,
